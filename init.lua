@@ -1,25 +1,4 @@
 --[[
-
-=====================================================================
-==================== READ THIS BEFORE CONTINUING ====================
-=====================================================================
-========                                    .-----.          ========
-========         .----------------------.   | === |          ========
-========         |.-""""""""""""""""""-.|   |-----|          ========
-========         ||                    ||   | === |          ========
-========         ||   KICKSTART.NVIM   ||   |-----|          ========
-========         ||                    ||   | === |          ========
-========         ||                    ||   |-----|          ========
-========         ||:Tutor              ||   |:::::|          ========
-========         |'-..................-'|   |____o|          ========
-========         `"")----------------(""`   ___________      ========
-========        /::::::::::|  |::::::::::\  \ no mouse \     ========
-========       /:::========|  |==hjkl==:::\  \ required \    ========
-========      '""""""""""""'  '""""""""""""'  '""""""""""'   ========
-========                                                     ========
-=====================================================================
-=====================================================================
-
 What is Kickstart?
 
   Kickstart.nvim is *not* a distribution.
@@ -41,47 +20,6 @@ What is Kickstart?
     - :help lua-guide
     - (or HTML version): https://neovim.io/doc/user/lua-guide.html
 
-Kickstart Guide:
-
-  TODO: The very first thing you should do is to run the command `:Tutor` in Neovim.
-
-    If you don't know what this means, type the following:
-      - <escape key>
-      - :
-      - Tutor
-      - <enter key>
-
-    (If you already know the Neovim basics, you can skip this step.)
-
-  Once you've completed that, you can continue working through **AND READING** the rest
-  of the kickstart init.lua.
-
-  Next, run AND READ `:help`.
-    This will open up a help window with some basic information
-    about reading, navigating and searching the builtin help documentation.
-
-    This should be the first place you go to look when you're stuck or confused
-    with something. It's one of my favorite Neovim features.
-
-    MOST IMPORTANTLY, we provide a keymap "<space>sh" to [s]earch the [h]elp documentation,
-    which is very useful when you're not exactly sure of what you're looking for.
-
-  I have left several `:help X` comments throughout the init.lua
-    These are hints about where to find more information about the relevant settings,
-    plugins or Neovim features used in Kickstart.
-
-   NOTE: Look for lines like this
-
-    Throughout the file. These are for you, the reader, to help you understand what is happening.
-    Feel free to delete them once you know what you're doing, but they should serve as a guide
-    for when you are first encountering a few different constructs in your Neovim config.
-
-If you experience any errors while trying to install kickstart, run `:checkhealth` for more info.
-
-I hope you enjoy your Neovim journey,
-- TJ
-
-P.S. You can delete this when you're done too. It's your config now! :)
 --]]
 
 -- ============================================================
@@ -110,7 +48,7 @@ do
   vim.o.number = true
   -- You can also add relative line numbers, to help with jumping.
   --  Experiment for yourself to see if you like it!
-  -- vim.o.relativenumber = true
+  vim.o.relativenumber = true
 
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
@@ -122,7 +60,7 @@ do
   --  Schedule the setting after `UiEnter` because it can increase startup-time.
   --  Remove this option if you want your OS clipboard to remain independent.
   --  See `:help 'clipboard'`
-  vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
+  -- vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
   -- Enable break indent
   vim.o.breakindent = true
@@ -171,6 +109,13 @@ do
   -- instead raise a dialog asking if you wish to save the current file(s)
   -- See `:help 'confirm'`
   vim.o.confirm = true
+
+  -- Indentation for default files
+  vim.o.tabstop = 2
+  vim.o.shiftwidth = 2
+  vim.o.softtabstop = 2
+  vim.o.expandtab = true
+  vim.o.smartindent = true
 end
 
 -- ============================================================
@@ -253,7 +198,7 @@ do
   })
 
   -- Ergo-L personnal optimizations
-  vim.keymap.set('n', '+', 'gj', { desc = 'Preserve current column' })
+  vim.keymap.set('n', '+', 'gj', { desc = 'preserve current column' })
   vim.keymap.set('n', '-', 'gk', { desc = 'preserve current column' })
   vim.keymap.set('n', ',', ';', { desc = 'because inverted compared to qwerty' })
   vim.keymap.set('n', ';', ',', { desc = 'because inverted compared to qwerty' })
@@ -323,6 +268,12 @@ do
       if name == 'nvim-treesitter' then
         if not ev.data.active then vim.cmd.packadd 'nvim-treesitter' end
         vim.cmd 'TSUpdate'
+        return
+      end
+
+      if name == 'molten-nvim' then
+        if not ev.data.active then vim.cmd.packadd 'molten-nvim' end
+        vim.cmd 'UpdateRemotePlugins'
         return
       end
     end,
@@ -433,18 +384,32 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  vim.pack.add { gh 'folke/tokyonight.nvim' }
+  vim.pack.add { gh 'craftzdog/solarized-osaka.nvim' }
+  --[[
+    vim.pack.add { gh 'folke/tokyonight.nvim' }
   ---@diagnostic disable-next-line: missing-fields
   require('tokyonight').setup {
     styles = {
       comments = { italic = false }, -- Disable italics in comments
     },
   }
-
+  --]]
   -- Load the colorscheme here.
   -- Like many other themes, this one has different styles, and you could load
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-night'
+  -- vim.cmd.colorscheme 'tokyonight-night'
+  -- Optional: customize settings before loading the colorscheme
+  require("solarized-osaka").setup {
+    -- your configuration comes here
+    -- or leave it empty to use the default settings
+    styles = {
+      -- Style to be applied to different syntax groups
+      -- Value is any valid attr-list value for `:help nvim_set_hl`
+      comments = { italic = true },
+      keywords = { italic = true },
+    },
+  }
+  vim.cmd.colorscheme 'solarized-osaka'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -738,16 +703,39 @@ do
     end,
   })
 
+  vim.pack.add {
+    gh 'neovim/nvim-lspconfig',
+    gh 'mason-org/mason.nvim',
+    gh 'mason-org/mason-lspconfig.nvim',
+    gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
+    gh 'b0o/SchemaStore.nvim', -- Provides JSON/YAML schema catalogs
+  }
+
   -- Enable the following language servers
   --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
-    -- gopls = {},
-    -- pyright = {},
-    -- tsc = {},
-    --
+    pyright = {},            -- Python LSP for ```{python} chunks
+    r_language_server = {},  -- R LSP for ```{r} chunks
+    julials = {},            -- Julia LSP for ```{julia} chunks
+    marksman = {
+      filetypes = { 'markdown', 'quarto' },
+    },
+    yamlls = {
+      -- Attach yamlls to yaml AND quarto files so it completes frontmatter
+      filetypes = { 'yaml', 'quarto' },
+      settings = {
+        yaml = {
+          schemaStore = {
+            -- Disable built-in schemaStore to use SchemaStore.nvim instead
+            enable = false,
+            url = '',
+          },
+          schemas = require('schemastore').yaml.schemas(),
+        },
+      },
+    },    --
     -- Some languages (like rust) have entire language plugins that can be useful:
     --    https://github.com/mrcjkb/rustaceanvim
     --
@@ -789,19 +777,14 @@ do
     },
   }
 
-  vim.pack.add {
-    gh 'neovim/nvim-lspconfig',
-    gh 'mason-org/mason.nvim',
-    gh 'mason-org/mason-lspconfig.nvim',
-    gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
-  }
 
   -- Automatically install LSPs and related tools to stdpath for Neovim
   require('mason').setup {}
 
   -- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
   require('mason-lspconfig').setup {
-    automatic_enable = false, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
+    automatic_enable = true, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
+    automatic_installation = true,
   }
 
   -- Ensure the servers and tools above are installed
@@ -814,6 +797,12 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'black',
+    'stylua',
+    'shfmt',
+    'isort',
+    'tree-sitter-cli',
+    'jupytext',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -958,7 +947,10 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = {
+    'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc',
+    'python', 'r', 'julia', 'yaml', -- for Quarto
+  }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -1047,3 +1039,97 @@ end
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
+
+
+-- ============================================================
+-- SECTION 10: QUARTO, MOLTEN & INLINE IMAGES
+-- image.nvim, molten-nvim, quarto-nvim, otter.nvim
+-- ============================================================
+do
+  vim.pack.add {
+    gh '3rd/image.nvim',
+    -- send code from python/r/qmd documets to a terminal or REPL
+    -- like ipython, R, bash
+    gh 'benlubas/molten-nvim',
+    -- for language features in code cells
+    -- configured in lua/plugins/lsp.lua and
+    -- added as a nvim-cmp source in lua/plugins/completion.lua
+    gh 'jmbuhr/otter.nvim',
+    gh 'quarto-dev/quarto-nvim',
+    -- directly open ipynb files as quarto docuements
+    -- and convert back behind the scenes
+    gh 'GCBallesteros/jupytext.nvim',
+  }
+
+  -- 1. Configure image.nvim (uses ImageMagick CLI, no LuaRocks required)
+  require('image').setup {
+    backend = 'kitty', -- Change to 'ueberzug' if your terminal doesn't support Kitty graphics
+    processor = 'magick_cli',
+    integrations = {
+      markdown = {
+        enabled = true,
+        clear_in_insert_mode = false,
+        download_remote_images = true,
+        only_render_image_at_cursor = false,
+        filetypes = { 'markdown', 'quarto' },
+      },
+    },
+    max_width = 100,
+    max_height = 12,
+    max_height_window_percentage = math.huge,
+    max_width_window_percentage = math.huge,
+    window_overlap_clear_enabled = true,
+    window_overlap_clear_ft_ignore = { 'cmp_menu', 'cmp_docs', '' },
+  }
+
+  -- 2. Configure molten-nvim before it loads
+  vim.g.molten_image_provider = 'image.nvim'
+  vim.g.molten_output_win_max_height = 20
+  vim.g.molten_auto_open_output = false
+  vim.g.molten_wrap_output = true
+  vim.g.molten_virt_text_output = true
+  vim.g.molten_virt_lines_off_by_1 = true
+
+  -- 3. Configure otter & quarto to run cells through Molten
+  require('otter').setup {}
+  require('quarto').setup {
+    lspFeatures = {
+      enabled = true,
+      chunks = 'curly',
+      languages = { 'r', 'python', 'julia', 'bash', 'html', 'yaml' },
+      diagnostics = { enabled = true, triggers = { 'BufWritePost' } },
+      completion = { enabled = true },
+    },
+    codeRunner = {
+      enabled = true,
+      default_method = 'molten',
+    },
+  }
+  require('jupytext').setup {
+    custom_language_formatting = {
+      python = {
+        extension = 'qmd',
+        style = 'quarto',
+        force_ft = 'quarto',
+      },
+      r = {
+        extension = 'qmd',
+        style = 'quarto',
+          force_ft = 'quarto',
+      },
+    },
+  }
+
+  -- 4. Keymaps for running cells and managing inline outputs
+  local runner = require 'quarto.runner'
+  vim.keymap.set('n', '<leader>qp', '<cmd>QuartoPreview<CR>', { desc = '[Q]uarto [P]review' })
+  vim.keymap.set('n', '<leader>mi', '<cmd>MoltenInit<CR>', { desc = '[M]olten [I]nit kernel' })
+  vim.keymap.set('n', '<leader><CR>', runner.run_cell, { desc = 'Run current Quarto cell' })
+  vim.keymap.set('v', '<CR>', runner.run_range, { desc = 'Run selected lines' })
+  vim.keymap.set('n', '<leader>mo', '<cmd>MoltenEvaluateOperator<CR>', { desc = '[M]olten evaluate [O]perator' })
+  vim.keymap.set('n', '<leader>mr', '<cmd>MoltenReevaluateCell<CR>', { desc = '[M]olten [R]e-evaluate cell' })
+  vim.keymap.set('n', '<leader>md', '<cmd>MoltenDelete<CR>', { desc = '[M]olten [D]elete cell output' })
+  vim.keymap.set('n', '<leader>mh', '<cmd>MoltenHideOutput<CR>', { desc = '[M]olten [H]ide output' })
+  vim.keymap.set('n', '<leader>ms', '<cmd>noautocmd MoltenEnterOutput<CR>', { desc = '[M]olten [S]how/enter output' })
+end
+
